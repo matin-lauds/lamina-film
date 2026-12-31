@@ -69,6 +69,20 @@ The analyzer follows observed attacks and local tempo changes. It leaves room fo
 
 The kit uses a landscape 16∶9 camera and integer frame rates. The optional `strobe` plate contains rapid changes in brightness and is excluded from automatic selection. No music, reference footage or complete film is included.
 
+## GitHub Packages
+
+For projects that use npm, [configure GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages) with `read:packages`. Add this scope to your project’s `.npmrc` and keep credentials in your user configuration.
+
+~~~ini
+@matin-lauds:registry=https://npm.pkg.github.com
+~~~
+
+~~~sh
+npm install @matin-lauds/lamina-film@beta
+~~~
+
+To install the skill manually, copy `node_modules/@matin-lauds/lamina-film/skills/lamina-film/` into your agent’s skills directory. The package contains the Python scripts and assets. Install the rendering dependencies separately. You can also [download a release ZIP](https://github.com/matin-lauds/lamina-film/releases) without registry credentials.
+
 ## License
 
 - The code and written guides, including the installable skill and single-file edition, are available under the [MIT License](LICENSE).
