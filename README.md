@@ -82,3 +82,7 @@ Special thanks to Anthropic and the creative team behind [*Introducing Claude Op
 Lamina Film grew out of a close, frame-by-frame study of the film’s scientific imagery, the way its compositions carry across cuts, and its editorial rhythm.
 
 The imagery and code in this project were developed independently. Lamina Film has no official affiliation with Anthropic.
+
+## Copyright Concerns
+
+We respect the intellectual property of all creators. If you are a rights holder and believe that any material in this repository infringes your rights, please [contact the maintainer](https://github.com/matin-lauds/lamina-film/issues/new). We will promptly review your concerns and remove or revise the relevant material where appropriate.
