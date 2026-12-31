@@ -1,5 +1,6 @@
 ---
 name: lamina-film
+license: MIT
 description: Direct and render code-generated, microscopy-inspired brand films, launch teasers and title sequences from a text brief with optional local audio. Use for restrained 2.5D scientific imagery, organic match cuts, beat-aware editing, optical instruments, end titles or frame-level revision. No reference images required.
 ---
 
@@ -52,3 +53,7 @@ python scripts/film.py --plan cut.json --engine cpu --audio track.wav -o cut.mp4
 ```
 
 The procedural kit is editable. For a new subject, write its visual process and preserve only the continuity needed for the cut. The examples do not define a mandatory duration, palette, shot order or number of shutter contacts.
+
+## License
+
+The skill’s code and documentation use the [MIT License](LICENSE). The bundled Newsreader font remains under the [SIL Open Font License 1.1](scripts/fonts/OFL.txt).

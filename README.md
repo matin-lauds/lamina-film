@@ -2,7 +2,7 @@
 
 **A film starts with a change in matter.** A fold opens, a pen touches paper, a stain enters a vein. Give an AI agent a line of text and, optionally, a piece of audio. It can design the cut, render each scene in code and check the finished MP4. No reference images required.
 
-**Visual reference** · Lamina Film is modeled on the visual style and editing rhythm of Claude’s [*Introducing Claude Opus 5.6 and Claude Sonnet 5.6*](https://www.youtube.com/watch?v=hSEQpCT99fA). This is a deliberate study of the recurring curve, the alternation between specimen and instrument, the shutter cadence and the two-line ending. The imagery and code were developed independently. This project is unofficial and unaffiliated with Anthropic.
+**Visual reference** · Lamina Film is modeled on the visual style and editing rhythm of Claude’s [*Introducing Claude Opus 5.6 and Claude Sonnet 5.6*](https://www.youtube.com/watch?v=hSEQpCT99fA). This is a deliberate study of the recurring curve, the alternation between specimen and instrument, the shutter cadence and the two-line ending.
 
 ![Twelve stills from a code-rendered short, moving from tissue sections and wing membranes through analog measurement, optics, chemistry and plant vessels](docs/plates.jpg)
 
@@ -67,4 +67,18 @@ The analyzer follows observed attacks and local tempo changes. It leaves room fo
 
 *Two frames from the separate CPU study. Run `python scripts/render_study.py study.mp4` inside the skill directory to generate it locally.*
 
-The kit uses a landscape 16∶9 camera and integer frame rates. The optional `strobe` plate contains rapid changes in brightness and is excluded from automatic selection. No music, reference footage or complete film is included. The bundled [Newsreader font](skills/lamina-film/scripts/fonts/OFL.txt) is distributed under its SIL Open Font License.
+The kit uses a landscape 16∶9 camera and integer frame rates. The optional `strobe` plate contains rapid changes in brightness and is excluded from automatic selection. No music, reference footage or complete film is included.
+
+## License
+
+- The code and written guides, including the installable skill and single-file edition, are available under the [MIT License](LICENSE).
+- The two gallery images, [plates.jpg](docs/plates.jpg) and [study.jpg](docs/study.jpg), are excluded from the MIT License. © 2026 matin-lauds. All rights reserved. See the [gallery notice](docs/NOTICE.md).
+- Newsreader by The Newsreader Project Authors is distributed under the [SIL Open Font License 1.1](skills/lamina-film/scripts/fonts/OFL.txt).
+
+## Acknowledgments
+
+Special thanks to Anthropic and the creative team behind [*Introducing Claude Opus 5.6 and Claude Sonnet 5.6*](https://www.youtube.com/watch?v=hSEQpCT99fA).
+
+Lamina Film grew out of a close, frame-by-frame study of the film’s scientific imagery, the way its compositions carry across cuts, and its editorial rhythm.
+
+The imagery and code in this project were developed independently. Lamina Film has no official affiliation with Anthropic.
