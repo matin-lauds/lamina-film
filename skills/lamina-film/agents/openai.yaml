@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamina Film"
+  short_description: "Cut code-rendered science films to the rhythm of your audio"
+  default_prompt: "Use $lamina-film to turn my brief and any supplied audio into a code-rendered science film, then verify the MP4."

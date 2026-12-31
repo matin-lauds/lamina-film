@@ -1,0 +1,58 @@
+// Dark field: the signal travels under the cuticle, across a forked vein.
+uniform sampler2D frond;
+#include "tissue.inc"
+vec3 disp(vec2 p){
+    float t=u;
+    vec2 a=p+vec2(.039*t,-.003*t);
+    float low=fb(4.171*a+1.56);
+    float medium=fb(24.7*a+.87*low);
+    float grain=fb(171.2*a+1.09);
+    float dust=fb(a*371.)-.473;
+    float x=a.x;
+    float slope=.065+.272*x*x+.042*sq(sq(x))+.014*sin(6.*x-.052)-.024*(low-.445)-.003*(grain-.49);
+    float d=a.y-slope-.015*(medium-.5);
+    vec2 q=vec2(x*(1.+.04*d)+.018*(low-.45)+.006*(medium-.48)+.00087*dust,d);
+    vec2 uv=vec2(.5+q.x*.5,(q.y+.041667)*1.3333);
+    float target=-.11;
+    float lens=bell((x+.39*d-target)/.35);
+    float pulse=bell((d-.167-.264*x)/.17);
+    float lod=max(.0,log2(1080./res.y)+.55+.45*(1.-lens)+2.08*(1.-smoothstep(.0,.72,t))+.373*S(.29,.69,d));
+    vec4 main=textureLod(frond,uv,lod);
+    vec3 vein=main.rgb;
+    vec4 minor=textureLod(frond,uv+vec2(.0004,-.0021),lod+1.42);
+    vec3 blur=textureLod(frond,uv,lod+2.41).rgb;
+    vec3 soft=textureLod(frond,uv,5.29).rgb;
+    vec3 v=(.978*vein+.382*blur+.18*soft);
+    float back=.017+.079*sq(low)+.026*medium+.034*(grain-.49);
+    float halo=bell((d+.011)/.161);
+    back+=.121*halo*(.147+.793*lens)*(.514+.76*low);
+    back+=.14*bell((d+.017)/.07)*(.41+.61*medium);
+    if(d<-.079)return vec3(back)*vec3(.429,.821,1.117);
+    vec3 cell=cells3(vec3((q+vec2(.019*medium,.028*low))*vec2(41.,48.),3.04+.2*q.x+1.31*q.y+.886*t));
+    float wall=cell.x*.111+.073*cell.y+.019*cell.z;
+    float epidermis=.141+.163*medium+.079*grain+.064*low+.071*dust;
+    epidermis+=wall*(.629+.321*lens+.264*halo-.329*t)+.068*soft.x;
+    epidermis*=.841+.147*lens+.114*halo;
+    float crease=.042+.022*low+.021*sin(6.*x);
+    float r=d-crease;
+    float edgeLayer=.047*bell((d-.048)/.017)+.083*bell(r/.005)+.146*bell((d+.001)/.009);
+    float hairs=main.a+.478*minor.a;
+    float rib=vein.r-.22*minor.r;
+    float xyl=fb(vec2(q.x*227.,q.y*68.)+.56*wall);
+    float branch=dot(v,vec3(.241,.197,.271))*(.696+.47*medium);
+    branch+=.072*bell((rib-.26)/.141)+.151*main.r*(xyl-.413);
+    branch+=.313*hairs*(.83+.33*medium);
+    float pith=fb(vec2(q.x*69.,q.y*28.)+low);
+    float lobular=.238*bell((pith-.498)/.042)*soft.y+.284*main.b;
+    branch+=.54*lobular;
+    branch*=S(-.007,.069,r)*(.667+.353*lens+.421*pulse);
+    float inside=epidermis+branch+edgeLayer+.174*halo+.074*pulse;
+    inside+=.054*bell((d-.007)/.017)+.057*(pith-.44)+.078*soft.b;
+    inside+=.086*grainSpots(q*109.31,.172,41.);
+    inside*=1.-.351*S(.184,.536,d);
+    float f=mix(back,inside,S(-.002,.002,d));
+    f+=.117*bell(d/.0076)*(.54+.47*medium);
+    f+=.054*lens*bell((r+.027)/.063);
+    vec3 blue=vec3(.43,.73,.963), silver=vec3(.927,1.,1.12);
+    return f*mix(blue,silver,min(.95,.264+.31*lens+.53*branch));
+}

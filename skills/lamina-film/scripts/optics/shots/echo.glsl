@@ -1,0 +1,68 @@
+// Oblique pulse-echo display. The depth ramp is sampled in polar space.
+// A phosphor dot records the sum of the returns along each acoustic ray.
+#include "petal.inc"
+vec3 disp(vec2 p){
+    float j=step(249.,frame)+step(252.,frame)+step(255.,frame);
+    float epochs[4]=float[](.0,.126,.264,.437);
+    float z=.108+epochs[int(j)];
+    float az=atan(p.x+.089,1.692-p.y);
+    float radius=length(p-vec2(-.089,1.692));
+    float depth=1.645-radius;
+    float element=az*668.;
+    float axis=(floor(element)+.5)/668.;
+    float x=axis*1.645;
+    float y=floor(depth*587.)/587.;
+    float grain=n2(p*471.3+.51);
+    float back=fb(5.71*p+7.8);
+    float halo=bell((depth-.059)/.207);
+    vec3 screen=vec3(.052,.067,.073)*(.821+.338*back+.189*grain);
+    screen+=halo*vec3(.034,.039,.042);
+    if(depth<-.017)return screen;
+    vec2 q=vec2(sin(axis),-cos(axis))*(1.645-y)+vec2(-.089,1.692);
+    vec2 a=q+vec2(-.036+.104*z,.014+.016*sin(7.*x));
+    float wob=.0217*sin(7.8*x+z)+.037*fb(a*15.7);
+    a.y+=.012+wob;
+    Petal m=sectionAt(a,z);
+    vec2 uv=vec2(x,y);
+    float echo=fb3(vec3(uv*vec2(13.2,31.5)+.69*m.scatter,z*2.73));
+    float mist=fb3(vec3(uv*vec2(37.,78.9)+1.13*m.cells,z*1.413));
+    float ripple=fb(vec2(53.1*x,131.*y)+.43*mist+.25*z);
+    float phase=m.signal+.81*m.vein+.147*echo+.096*ripple;
+    float sheet=.126+.068*sin(6.761*x+.773+.16*j)+.039*sin(x*11.14+2.81*z)+.035*(m.cells-.51);
+    float d=y-sheet+.017*(echo-.501)+.012*(ripple-.473);
+    float crest=bell(d/.0113)+.42*bell((d+.026)/.0196)+.217*bell((d-.031)/.035);
+    float m1=bell((d-.149-.064*cos(7.11*x+z))/.0121);
+    float chamber=bell((d-.079)/.073)*S(.16,.738,.41*m.vein+.73*m.cells);
+    float broad=.61*sat(phase-.108)+.22*m.scatter+.088*m.fil;
+    float g=bell((phase-.717)/.072)+.59*bell((phase-.303)/.039);
+    float scattering=.119+.622*broad+.214*g+.27*crest+.224*m1;
+    scattering+=.191*echo+.294*mist+.066*grain;
+    scattering-=.233*chamber+.424;
+    float gain=1.-.471*S(.071,.556,depth);
+    float r=n2(vec2(floor(element),floor(y*374.))+j*11.74);
+    float u1=n2(vec2(x*142.,y*278.)+.118*j);
+    float interfer=.136*(r-.5)+.19*(u1-.5);
+    float streak=fb(vec2(431.*x,9.2*y)+.296*z);
+    scattering+=interfer+.076*(streak-.53);
+    float roll=bell((depth-.017)/.011)*(.24+.48*ripple);
+    scattering=.027+gain*max(.0,scattering)*(.736+.47*streak);
+    scattering+=roll*.297;
+    float seek[4]=float[](.301,.259,.194,.153);
+    float gate=abs(axis-seek[int(j)]);
+    float apod=bell(gate/.096);
+    scattering+=.082*apod*(.39+.72*mist);
+    float cyc=cos(6.283185*element);
+    float amplitude=clamp(scattering,.0,1.);
+    vec3 pigment=mix(vec3(.057,.072,.092),vec3(.142,.283,.346),S(.051,.241,amplitude));
+    pigment=mix(pigment,vec3(.338,.629,.648),S(.172,.477,amplitude));
+    pigment=mix(pigment,vec3(.869,.934,.806),S(.455,.794,amplitude));
+    pigment+=.114*apod*vec3(.237,.632,.57);
+    vec3 ice=mix(vec3(.311,.133,.077),vec3(1.147,.646,.143),S(.182,.533,amplitude));
+    ice=mix(ice,vec3(1.101,.961,.638),S(.426,.77,amplitude));
+    pigment=mix(pigment,ice,.841*(1.-S(.057,.061,gate)));
+    pigment*=.916-.076*cyc+.064*r;
+    float range=abs(fract((depth-.021)*8.682+.5)-.5);
+    pigment+=.21*vec3(.627,.909,.939)*bell(range/.012)*step(.33,fract(axis*125.23));
+    pigment+=.082*vec3(.887,.932,.848)*bell((depth-.002)/.004);
+    return mix(screen,pigment,S(-.001,.003,depth));
+}

@@ -1,0 +1,74 @@
+// A glass meniscus seen against a reacting field. Two distinct refractive
+// indices sample the advected indicator before the optical density curve.
+vec3 dye(vec3 sample0,float depth,float small,float fog){
+    float develop=sample0.z;
+    float pigment=sample0.y;
+    float warm=clamp(.47-.329*sample0.r+.35*pigment+.299*fog,.0,1.);
+    vec3 bath=mix(vec3(.133,.094,.091),vec3(.756,.431,.234),warm);
+    vec3 red=mix(vec3(.249,.011,.037),vec3(1.051,.105,.093),.607+.26*pigment);
+    red*=.876+.221*fog+.044*small;
+    vec3 col=mix(bath,red,smoothstep(.0,.78,develop));
+    float skin=bell((develop-.343)/.241);
+    float lead=bell((develop-.179)/.109);
+    col*=1.-.279*skin;
+    col+=vec3(.262,.139,.054)*lead;
+    col+=vec3(.137,.033,.028)*bell((develop-.741)/.14);
+    float fineFront=bell((develop-.612)/.026)+.63*bell((develop-.421)/.017);
+    col+=vec3(.107,.048,.022)*fineFront;
+    col*=1.-.204*bell((pigment-.421)/.113)-.121*bell((pigment-.638)/.053);
+    col*=.843+.208*small+.14*fog;
+    col*=.937+.093*cos(8.*depth-2.5*pigment);
+    return col;
+}
+vec3 disp(vec2 p){
+    float z=u;
+    vec2 a=p+vec2(-.014*z,.006*z);
+    float coarse=fb(a*4.5+2.1);
+    float hazy=fb3(vec3(a*7.23,.196*u+.684));
+    float blur=fb(a*29.2+4.1*coarse);
+    float fine=fb(a*258.31);
+    float fiber=fb(a*96.+.48*blur+.041*u);
+    float x=a.x+.029;
+    float arcY=.047+.312*x*x+.026*sq(sq(x))-.011*cos(6.8*x+.39);
+    float d=a.y-arcY+.013*(coarse-.54)+.003*(blur-.48);
+    float s=atan(x,1.631-a.y)*1.649;
+    vec2 motion=.017*(nv2(11.86*a+3.2*hazy)-.5)+.0046*(nv2(41.9*a+.38*blur)-.5);
+    vec2 uv=v_uv+motion/AR;
+    vec3 sampleA=textureLod(plate,uv,.11).rgb;
+    vec3 sampleB=textureLod(plate,uv+vec2(.017,.026),3.06).rgb;
+    vec3 base=dye(sampleA,d,fiber,hazy);
+    vec3 field=dye(sampleB,d,blur,coarse);
+    vec3 b=mix(base,field,.32);
+    float spread=sampleA.z;
+    float wisps=fb(vec2(s*7.74,d*18.19)+1.166*sampleA.y+.57*hazy);
+    float echo=fb(29.*a+2.61*sampleA.y+.89*coarse);
+    float contour=.144*bell((wisps-.481)/.051)+.075*bell((echo-.367)/.076);
+    b*=1.-contour*(.691+.23*fiber);
+    b*=1.-.073*grainSpots(a*14.+.6*spread,.112,73.);
+    vec2 refract=vec2(.5+.427*s+.044*d,.5+.76*d+.057+.184*sq(s));
+    refract+=.043*(nv2(a*4.73+.25*blur)-.5)+motion+.0069*sin(vec2(5.1*s,7.28*d)+u);
+    vec3 sub=textureLod(plate,refract,0.).rgb;
+    vec3 body=dye(sub,d,blur,coarse);
+    float q=d+.069*sin(5.49*s+3.57*d-.561*z)+.043*cos(3.6*d-3.2*s);
+    vec2 b0=vec2(s+.231*q,q);
+    float vein=fb(b0*vec2(6.,14.)+.88*sub.y+.32*z);
+    float v0=fb(b0*vec2(17.,31.)+1.43*vein+.63*sub.y);
+    float v1=fb(b0*vec2(47.,118.)+.56*v0+.76*sub.y);
+    float layer=.413*vein+.31*v0+.292*v1;
+    float dark=smoothstep(.384,.662,layer);
+    float fiberLight=bell((v1-.577)/.032);
+    float lobe=bell((q-.267-.35*(vein-.444))/.162);
+    body*=.851-.33*dark-.39*lobe;
+    body*=.762+.461*echo;
+    body+=.149*vec3(.98,.217,.177)*lobe*(.26+.861*fiberLight);
+    body+=.064*bell((layer-.413)/.006)*vec3(.837,.194,.133);
+    body*=1.-.66*bell((d-.033)/.039);
+    float lip=d+.0025*(fiber-.48);
+    vec3 c=mix(b,body,S(-.0016,.0017,lip));
+    c*=1.-.829*bell(lip/.0047)-.159*bell((lip+.006)/.017);
+    c+=vec3(.171,.071,.016)*bell((d+.011)/.0028)*(.34+.74*blur);
+    c+=vec3(.21,.029,.015)*bell((d-.017)/.0022)*(.54+.64*fiber);
+    c*=.958+.074*(fine-.49)+.146*(coarse-.427)+.072*(fiber-.451);
+    c+=.035*(fine-.48);
+    return c*.922;
+}

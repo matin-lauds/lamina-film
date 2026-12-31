@@ -1,0 +1,64 @@
+#include "wing.inc"
+vec3 disp(vec2 p){
+    vec2 ar=arc(p,1.746,vec2(-.018,.062-.006*u));
+    float s=ar.x,d=ar.y;
+    float dip=.024*sin(s*4.6+.47)+.027*bell((s+.311)/.243)-.012*cos(12.1*s+u*.127);
+    d+=dip-.012*s;
+    float g=fb(14.32*p+1.93);
+    float mid=fb(82.*p);
+    float key=.38*bell((s+.52)/.342)+.87*bell((s-.318)/.48);
+    vec2 v=vec2(.859+(.31+.003*u)*s-.0192*u,.268*d-.051-.007*cos(s*3.+.46*u));
+    v.y+=.0019*(g-.46)+.00032*(mid-.42);
+    vec4 plate1=windowAt(v,0.,log2(1007./res.y)-.326);
+    // A far membrane rises obliquely behind the right lobe. The wedge
+    // between the two margins cannot be a continuous circular rim.
+    float rearD=ar.y+.132*s-.142-.013*u-.026*sin(6.9*s+.24);
+    vec4 farWing=windowAt(vec2(.771-.331*s+.011*u,.318*rearD-.051),1.,log2(1080./res.y)+1.064);
+    float front=plate1.r;
+    vec4 shadowWing=windowAt(v+vec2(-.004,-.004),0.,log2(1007./res.y)+2.974);
+    float reveal=front;
+    float occluded=shadowWing.r*(1.-front)*farWing.r;
+    float through=farWing.y*(1.-farWing.w)*.152;
+    plate1=mix(farWing*vec4(1.,.921,.838,.759),plate1,front);
+    plate1.y+=through*front;
+    float mat=plate1.x,ink=plate1.y,sag=plate1.z,amber=plate1.w;
+    float grain=fb(p*263.)-.463;
+    vec2 shadow=vec2(.464-.41*p.x,.345*(p.y+.113-.15*p.x+.23*p.x*p.x)+.057);
+    vec4 wing2=windowAt(shadow+vec2(-.036,.017)*u,1.,3.96);
+    float backlight=bell((p.x+.412)/.67)*bell((p.y-.14)/.516);
+    float dust=grainSpots(p*35.+.08*u,.059,5.);
+    vec3 base=vec3(.134,.107,.084)*(.59+.92*g)+vec3(.186,.231,.188)*backlight;
+    base+=vec3(.227,.169,.138)*wing2.r*(.68-.93*wing2.y);
+    base+=vec3(.336,.261,.178)*dust;
+    base*=.77+.41*fb(p*4.78);
+    float nr=fb(38.*p+.51*g)-.49;
+    float film=.209*sin(7.61*s+6.7*d+u*.51)+.147*sin(28.*d+.24*g)+.184*key;
+    film+=.182*sag+.029*mid+.046*grain+.099*g+.076*u;
+    vec3 rainbow=.5+.5*cos(film*9.21+vec3(2.8,.76,-.64));
+    vec3 chitin=mix(vec3(.083,.202,.201),vec3(.773,.569,.216),.23+.57*S(.22,.75,g)+.25*nr);
+    vec3 glass=(.468*chitin+.152*rainbow+.135)*(.58+.53*key+.18*mid);
+    float ridges=.5+.5*cos((72.+13.*g)*sag+4.*nr);
+    glass*=.73+.51*sag+.084*ridges+.06*mid;
+    glass+=vec3(.264,.169,.081)*.42*amber;
+    glass+=vec3(.421,.391,.236)*bell((sag-.128)/.043)*(.18+.69*key);
+    float stripe=bell((d+.169*s-.132+.025*g)/.064);
+    glass+=vec3(.126,.152,.137)*stripe*(.13+.84*key);
+    glass=mix(glass,vec3(.443,.206,.082)*(.47+.51*key+.29*grain),S(.5,.907,amber)*.647);
+    vec3 c=mix(base,glass,mat);
+    vec3 vein=mix(vec3(.085,.04,.012),vec3(.012,.024,.019),ink);
+    vein+=vec3(.043,.072,.069)*key;
+    c=mix(c,vein,S(.19,.83,ink));
+    c+=vec3(.314,.249,.107)*bell((ink-.462)/.296)*(.53+.76*grain);
+    c+=vec3(.334,.282,.143)*bell((sag-.209)/.035)*(.17+.53*grain)*key;
+    c+=vec3(.171,.149,.072)*bell((d-.02)/.017)*(.47+mid)*reveal;
+    c+=.061*grain;
+    float silk=n2(vec2(438.*s,227.*(d+.174*s)));
+    float setae=grainSpots(vec2((s-.14*d)*203.,d*128.),.242,81.);
+    float mottle=fb(v*246.+7.81);
+    float veinlet=bell((ink-.756)/.14);
+    c*=1.-.66*occluded;
+    c+=mat*(.142*(silk-.47)+.132*setae+.24*(mottle-.508));
+    c+=vec3(.087,.093,.044)*mat*veinlet*(.46+.76*mottle);
+    c+=.091*front*mat*(1.-ink)*(.14+.87*key);
+    return c*.997;
+}

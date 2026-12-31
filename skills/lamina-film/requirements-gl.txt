@@ -1,0 +1,5 @@
+-r requirements.txt
+moderngl>=5.8
+glcontext>=2.3
+opencv-python-headless>=4.7
+scipy>=1.10
